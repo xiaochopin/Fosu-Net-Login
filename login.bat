@@ -8,13 +8,13 @@ set "ACTION=Login"
 
 if /i "%~1"=="install"   ( set "ACTION=Install"   & goto :elevate )
 if /i "%~1"=="uninstall" ( set "ACTION=Uninstall" & goto :elevate )
-if /i "%~1"=="status"    ( set "ACTION=Status"    & goto :run )
+if /i "%~1"=="status"    ( set "ACTION=Status"    & goto :elevate )
 
 :run
 powershell -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT%" -Action %ACTION%
 exit /b %errorlevel%
 
-:: Installing and removing the background task need administrator rights
+:: The task runs as SYSTEM, so installing, removing and inspecting it all need administrator rights
 :elevate
 net session >nul 2>&1
 if %errorlevel% equ 0 goto :run
