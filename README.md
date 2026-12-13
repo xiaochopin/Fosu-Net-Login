@@ -4,24 +4,45 @@
 
 ### 特色😘
 
-通过Ping检测网络状态判断是否登录，避免重复登录操作。
+- 通过探测网络是否被 eportal 劫持来判断登录状态，避免重复登录操作。
+- 自动向 eportal 申请 RSA 公钥并加密密码，**无需再用浏览器开发者工具手工抓取 Cookie**。
+- `wlanuserip`、`mac` 等参数从劫持重定向地址中实时获取，换 IP、换 AP 都不会失效。
+- 支持安装后台自动重连任务，掉线后自动恢复，全程无窗口。
 
 ### 目录结构🧱
 
-- `login.bat` - Windows 批处理启动脚本。
-- `login.sh` - Unix shell 启动脚本（可在 Linux / macOS / WSL 中使用）。
+- `login.bat` - Windows 入口脚本。
+- `login.ps1` - Windows 核心逻辑（由 `login.bat` 调用）。
+- `login.sh` - Unix shell 脚本（可在 Linux / macOS / WSL 中使用）。
+- `config.example.ini` - 配置模板，复制为 `config.ini` 后填写。
 
 ### 快速开始👽
 
-1. 打开校园网验证页面，填写你的信息。
+1. 复制 `config.example.ini` 为 `config.ini`，填入你的学号和密码。
 
-2. 使用浏览器开发者工具（F12），清空`网络`内的内容，使用`控制台`，运行  `window.onbeforeunload = function(){ return "不跳转" }` 和 `doauthen();` 。
+2. 双击 `login.bat`（或执行 `./login.sh`）即可登录。脚本检测到已联网会直接退出。
 
-3. 点击登录。
+3. 确认登录正常后，可按下一节开启自动重连。
 
-4. 在`网络`内找到`InterFace.do?method=login`的 POST 请求，根据请求标头 cookie 项中的 `EPORTAL_COOKIE_USERNAME` ， `EPORTAL_COOKIE_PASSWORD` 和 `EPORTAL_COOKIE_SERVER` 的值，分别替换脚本中的 `USER_ID` ， `PASSWORD` 和 `SERVICE` 变量。
+`config.ini` 已被 `.gitignore` 忽略，请不要把真实凭据提交到仓库。
 
-5. 尝试运行。
+### 自动重连🔄
+
+| 命令 | 作用 |
+| --- | --- |
+| `login.bat` | 只检测并登录一次，不常驻 |
+| `login.bat install` | 安装后台任务，按 `INTERVAL` 定期检测并重连 |
+| `login.bat status` | 查看后台任务状态 |
+| `login.bat uninstall` | 删除后台任务 |
+
+`login.sh` 支持同样的四个子命令。安装与卸载需要管理员权限，脚本会自动请求提权。
+
+间隔与开关在 `config.ini` 中配置：
+
+- `INTERVAL` - 检测间隔，单位分钟，范围 1-1440，默认 5。修改后需重新执行 `install`。
+- `AUTO_LOGIN` - 设为 `0` 时拒绝安装后台任务，可用来临时关闭自动重连。
+
+Windows 下任务以 SYSTEM 身份运行，不弹出任何窗口，登录桌面时也不会闪；运行日志写入 `logs/login.log`。Unix 下通过 crontab 调度，日志位置相同。
 
 ### 贡献👍
 
